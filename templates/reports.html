@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+{% set rev_pts = [] %}{% for r in revenue %}{% set _ = rev_pts.append([r.month, r.total]) %}{% endfor %}
+{% set svc_pts = [] %}{% for s in service_counts %}{% set _ = svc_pts.append([s.service, s.count]) %}{% endfor %}
+{% set st_pts = [] %}{% for s in status_counts %}{% set _ = st_pts.append([s.status, s.count]) %}{% endfor %}
+<div class="page-title"><span class="page-medal" aria-hidden="true"><svg class="ic"><use href="#i-chart"/></svg></span><div><span class="eyebrow">Business intelligence</span><h1>Reports &amp; Analytics</h1><p>Operational insights for workshop management — revenue, service mix and booking status.</p></div></div>
+<div class="grid cards-3">
+<div class="card" style="grid-column:span 2"><div class="card-head"><div><h3>Revenue by Month</h3><span>Verified paid invoices</span></div></div>
+  <div class="chart" data-chart="line" data-prefix="₹" data-label="Revenue by month" data-points='{{ rev_pts|tojson }}' data-empty="No paid revenue data."></div>
+  <div style="margin-top:14px">{% for r in revenue %}<div class="list-row"><span>{{ r.month }}</span><strong>₹{{ '%.2f'|format(r.total) }}</strong></div>{% endfor %}</div></div>
+<div class="card"><div class="card-head"><div><h3>Appointment Status</h3><span>All bookings</span></div></div>
+  <div class="chart" data-chart="donut" data-center="BOOKINGS" data-points='{{ st_pts|tojson }}' data-empty="No appointment data."></div></div>
+</div>
+<div class="grid cards-2" style="margin-top:18px">
+<div class="card"><div class="card-head"><div><h3>Service Demand</h3><span>Bookings per service</span></div></div>
+  <div class="chart" data-chart="bar" data-label="Service demand" data-points='{{ svc_pts|tojson }}' data-empty="No service data."></div></div>
+<div class="card"><div class="card-head"><div><h3>Services</h3><span>Ranked by popularity</span></div></div>
+  {% for s in service_counts %}<div class="list-row"><span>{{ s.service }}</span><strong>{{ s.count }}</strong></div>{% else %}<div class="empty">No service data.</div>{% endfor %}</div>
+</div>
+{% endblock %}

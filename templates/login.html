@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block public_content %}
+<div class="auth-shell">
+  <div class="auth-visual">
+    <a class="auth-brand" href="{{ url_for('index') }}"><span class="brand-mark">V</span><div><strong>VSMS</strong><span>Vehicle Service Management</span></div></a>
+    <div class="auth-hero-copy"><span class="eyebrow">Smart workshop platform</span><h1>Service your business.<br><em>Delight your customers.</em></h1><p>One secure platform for bookings, vehicle history, live service tracking, billing and workshop operations — beautifully unified.</p></div>
+    <div class="auth-glass"><div><svg class="ic"><use href="#i-route"/></svg><b>Live tracking</b><small>Every repair stage, in real time</small></div><div><svg class="ic"><use href="#i-badge"/></svg><b>Verified payments</b><small>Secure Razorpay checkout</small></div><div><svg class="ic"><use href="#i-history"/></svg><b>Service history</b><small>Every visit, beautifully kept</small></div></div>
+    <div class="auth-float"><svg class="ic"><use href="#i-shield"/></svg><div><strong>256-bit protected</strong><small>Private &amp; secure sessions</small></div></div>
+    <div class="auth-ring"></div>
+    <div class="auth-car"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><use href="#i-car"/></svg></div>
+  </div>
+  <div class="auth-panel">
+    <div class="mobile-brand"><span class="brand-mark">V</span><strong>VSMS</strong></div>
+    <div class="auth-heading"><span>WELCOME BACK</span><h2>Sign in to your workspace</h2><p>Access your workshop or customer account securely.</p></div>
+    {% with messages=get_flashed_messages(with_categories=true) %}{% for category,message in messages %}<div class="alert {{ category }}">{{ message }}</div>{% endfor %}{% endwith %}
+    <form method="post" class="auth-form">
+      <div class="form-group"><label for="loginEmail">Email address</label><div class="input-icon"><svg class="ic"><use href="#i-mail"/></svg><input id="loginEmail" type="email" name="email" required autocomplete="email" placeholder="you@example.com"></div></div>
+      <div class="form-group"><label for="loginPassword">Password</label><div class="input-icon"><svg class="ic"><use href="#i-lock"/></svg><input id="loginPassword" type="password" name="password" required autocomplete="current-password" placeholder="Enter your password"><button type="button" class="eye-btn" onclick="togglePass('loginPassword',this)">Show</button></div></div>
+      {% if license_mismatch %}<div class="device-recovery"><strong>🔐 Admin device verification</strong><p>This administrator account is registered to another workshop computer. If this is an authorized replacement, enter the Installation Recovery Code.</p><input name="recovery_code" autocomplete="one-time-code" placeholder="Installation Recovery Code"></div>{% endif %}
+      <button class="btn auth-btn" type="submit">Sign in <span><svg class="ic"><use href="#i-arrow"/></svg></span></button>
+    </form>
+    <div class="secure-strip"><svg class="ic"><use href="#i-shield"/></svg><div><strong>Secure access</strong><small>Protected session &amp; workshop installation controls</small></div></div>
+    <div class="auth-footer">New to VSMS? <a href="{{ url_for('register') }}">Create an account</a></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script>function togglePass(id,b){const e=document.getElementById(id);e.type=e.type==='password'?'text':'password';b.textContent=e.type==='password'?'Show':'Hide';}</script>{% endblock %}

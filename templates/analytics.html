@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}AI Analytics{% endblock %}
+{% block content %}
+{% set daily_pts = [] %}{% for d in data.daily %}{% set _ = daily_pts.append([d.day, d.count]) %}{% endfor %}
+{% set svc_pts = [] %}{% for r in data.services %}{% set _ = svc_pts.append([r.service, r.count]) %}{% endfor %}
+<div class="page-title"><span class="page-medal" aria-hidden="true"><svg class="ic"><use href="#i-sparkles"/></svg></span><div><span class="eyebrow">Machine learning</span><h1>AI / ML Data Analysis</h1><p>Workshop demand and operational insights from actual VSMS records.</p></div><span class="status"><span class="dot"></span>Analytics Ready</span></div>
+<div class="grid cards-3">
+  <div class="card"><div class="stat-top"><div class="icon"><svg class="ic"><use href="#i-cpu"/></svg></div></div><div class="card-head" style="margin:16px 0 4px"><h3>Model</h3></div><div style="font-family:var(--font-display);font-size:24px;font-weight:600">{{ ml.model }}</div><p style="margin-top:6px">Historical appointment data is used as the model input.</p></div>
+  <div class="card stat"><div class="stat-top"><div class="icon purple"><svg class="ic"><use href="#i-trend"/></svg></div><span class="trend">Forecast</span></div><div class="num">{{ ml.prediction if ml.prediction is not none else '—' }}</div><div class="label">Estimated next-day appointments</div></div>
+  <div class="card"><div class="stat-top"><div class="icon orange"><svg class="ic"><use href="#i-sparkles"/></svg></div></div><div class="card-head" style="margin:16px 0 4px"><h3>Insight</h3></div><p style="color:var(--text);line-height:1.7">{{ ml.insight }}</p></div>
+</div>
+<div class="grid cards-3" style="margin-top:18px">
+  <div class="card" style="grid-column:span 2"><div class="card-head"><div><h3>Daily Appointment Trend</h3><span>Bookings per day (model input)</span></div></div>
+    <div class="chart" data-chart="line" data-label="Daily appointments" data-points='{{ daily_pts|tojson }}' data-empty="Not enough appointment history yet."></div></div>
+  <div class="card"><div class="card-head"><div><h3>Service Demand</h3><span>Appointments per service</span></div></div>
+    <div class="chart" data-chart="hbar" data-points='{{ svc_pts|tojson }}' data-empty="No service data yet."></div></div>
+</div>
+<div class="card" style="margin-top:18px"><div class="card-head"><h3>Why this matters</h3></div>
+  <div class="grid cards-4"><div class="kpi"><strong>01</strong><span>Identify high-demand services</span></div><div class="kpi"><strong>02</strong><span>Support mechanic planning</span></div><div class="kpi"><strong>03</strong><span>Monitor workshop workload</span></div><div class="kpi"><strong>04</strong><span>Build a data-driven service centre</span></div></div></div>
+{% endblock %}

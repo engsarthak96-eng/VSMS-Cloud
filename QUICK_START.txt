@@ -1,0 +1,43 @@
+VSMS QUICK START
+================
+
+LOCAL DEVELOPMENT
+-----------------
+1. Open PowerShell in this folder.
+2. Install dependencies:
+   python -m pip install -r requirements.txt
+3. Create .env from .env.example and configure required secrets.
+4. Start:
+   python app.py
+5. Open:
+   http://127.0.0.1:5000
+
+PRODUCTION-STYLE LOCAL RUN
+---------------------------
+1. Install:
+   python -m pip install -r requirements-production.txt
+2. Configure .env.production values in your environment.
+3. Run:
+   run_production.bat
+
+NATIONWIDE DEPLOYMENT
+---------------------
+Use a cloud/server deployment with:
+- Public domain
+- HTTPS/TLS
+- Reverse proxy/load balancer
+- Multiple VSMS application instances when needed
+- Managed PostgreSQL
+- Redis when required for shared state/cache/rate limiting
+- Automated backups and monitoring
+
+See PRODUCTION_ARCHITECTURE.md for the target architecture.
+
+PAYMENTS
+--------
+Do not add fake payment success. Configure the real payment gateway credentials
+from the merchant account through environment variables. Never commit secrets.
+
+
+CSRF FIX
+All POST forms include a server-generated CSRF token. If an old browser tab shows "Security token expired", refresh the page once and submit again.

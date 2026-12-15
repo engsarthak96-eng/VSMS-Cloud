@@ -1,0 +1,45 @@
+{
+  "name": "VSMS Vehicle Service Management System",
+  "short_name": "VSMS",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0b0f",
+  "theme_color": "#0b0b0f",
+  "description": "Vehicle service management customer portal",
+  "icons": [
+    {
+      "src": "/static/icons/vsms-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/static/icons/vsms-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Book Service",
+      "url": "/book",
+      "icons": [
+        {
+          "src": "/static/icons/vsms-icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Live Tracking",
+      "url": "/tracking",
+      "icons": [
+        {
+          "src": "/static/icons/vsms-icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Live Tracking{% endblock %}
+{% block content %}
+<div class="page-title"><span class="page-medal" aria-hidden="true"><svg class="ic"><use href="#i-map"/></svg></span><div><span class="eyebrow">Live status</span><h1>Live Service Tracking</h1><p>Follow your vehicle progress in real time. Updates from the workshop appear automatically.</p></div><span class="status"><span class="dot"></span><span id="liveState">LIVE</span></span></div>
+{% if active %}
+<div class="card live-tracking-card" id="liveTracking" data-appointment-id="{{ active.id }}" data-status="{{ active.status }}">
+  <div class="card-head"><div><h3 id="trackService">{{ active.service }}</h3><span id="trackVehicle">{{ active.reg_no }} · {{ active.vehicle }}</span></div><span class="live-chip">● LIVE SYNC</span></div>
+  <div class="tracking-updated">Last workshop update: <strong id="trackUpdated">{{ active.updated_at or active.created_at }}</strong></div>
+  <div class="tracking-status-row"><span>Current Status</span><strong id="trackStatus">{{ active.status }}</strong></div>
+  <div class="progress"><span id="trackProgress" style="width:{{ {'Pending':20,'Approved':40,'Repair Started':65,'Completed':100,'Delivered':100}.get(active.status,20) }}%"></span></div>
+  <div class="timeline" id="trackTimeline">
+  {% set stages=['Request Received','Approved','Repair Started','Quality Check','Vehicle Delivered'] %}{% set current={'Pending':1,'Approved':2,'Repair Started':3,'Completed':5,'Delivered':5}.get(active.status,1) %}
+  {% for s in stages %}<div class="step {{ 'done' if loop.index < current else ('active' if loop.index == current else '') }}"><div class="circle">{{ '✓' if loop.index < current else loop.index }}</div><p>{{ s }}</p><small>{{ 'Completed' if loop.index < current else ('In progress' if loop.index==current else 'Awaiting') }}</small></div>{% endfor %}
+  </div>
+  <div class="grid cards-3" style="margin-top:30px"><div class="card mini-info"><strong>Mechanic</strong><p id="trackMechanic">{{ active.mechanic or 'Will be assigned by workshop' }}</p></div><div class="card mini-info"><strong>Booked</strong><p id="trackDate">{{ active.appointment_date }}</p></div><div class="card mini-info"><strong>Estimated Amount</strong><p>₹<span id="trackAmount">{{ '%.2f'|format(active.amount) }}</span></p></div></div>
+</div>
+{% else %}<div class="card empty">No active service is currently in progress.<br><a class="btn" style="margin-top:14px" href="{{ url_for('book_service') }}">Book a Service</a></div>{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if active %}<script>
+(function(){
+ const box=document.getElementById('liveTracking'); const id=box?.dataset.appointmentId; if(!id)return;
+ const map={Pending:20,Approved:40,'Repair Started':65,Completed:100,Delivered:100};
+ const order={Pending:1,Approved:2,'Repair Started':3,Completed:5,Delivered:5};
+ let last=box.dataset.status;
+ async function sync(){try{const r=await fetch('/api/tracking/'+id,{cache:'no-store'});if(!r.ok)return;const d=await r.json();
+   document.getElementById('trackStatus').textContent=d.status; document.getElementById('trackUpdated').textContent=d.updated_at||'just now'; document.getElementById('trackMechanic').textContent=d.mechanic||'Will be assigned by workshop'; document.getElementById('trackAmount').textContent=Number(d.amount||0).toFixed(2); document.getElementById('trackProgress').style.width=(map[d.status]||20)+'%';
+   const steps=document.querySelectorAll('#trackTimeline .step'); const cur=order[d.status]||1; steps.forEach((s,i)=>{const n=i+1;s.classList.toggle('done',n<cur);s.classList.toggle('active',n===cur);const c=s.querySelector('.circle');const sm=s.querySelector('small');c.textContent=n<cur?'✓':n;sm.textContent=n<cur?'Completed':n===cur?'In progress':'Awaiting';});
+   if(d.status!==last){ last=d.status; document.getElementById('liveState').textContent='UPDATED'; setTimeout(()=>document.getElementById('liveState').textContent='LIVE',2200); if('Notification' in window && Notification.permission==='granted') new Notification('VSMS service update',{body:d.service+' · '+d.status}); }
+ }catch(e){}}
+ if('Notification' in window && Notification.permission==='default'){document.addEventListener('click',()=>Notification.requestPermission().catch(()=>{}),{once:true});}
+ sync(); setInterval(sync,2000);
+})();
+</script>{% endif %}
+{% endblock %}

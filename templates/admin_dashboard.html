@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+{% set rev_pts = [] %}{% for r in revenue|default([]) %}{% set _ = rev_pts.append([r.month, r.total]) %}{% endfor %}
+{% set status_pts = [] %}{% for s in status_counts|default([]) %}{% set _ = status_pts.append([s.status, s.count]) %}{% endfor %}
+{% set service_pts = [] %}{% for s in service_counts|default([]) %}{% set _ = service_pts.append([s.service, s.count]) %}{% endfor %}
+{% set gh = now.hour %}{% set greet = 'morning' if gh < 12 else ('afternoon' if gh < 17 else 'evening') %}
+<div class="hero lux-hero">
+  <div>
+    <span class="eyebrow">Workshop command centre</span>
+    <h1>Good {{ greet }}, <em>{{ current_user }}</em></h1>
+    <p>{{ now.strftime('%A, %d %B %Y') }} · {{ stats.active }} active service{{ '' if stats.active == 1 else 's' }} on the floor, {{ low_stock|length }} part{{ '' if low_stock|length == 1 else 's' }} needing reorder.</p>
+    <div class="actions"><a class="btn" href="{{ url_for('admin_add_appointment') }}"><svg class="ic"><use href="#i-plus"/></svg> New Appointment</a><a class="btn secondary" href="{{ url_for('reports') }}">View Reports</a></div>
+    <div class="hero-chips"><span><b>{{ stats.customers }}</b> clients</span><span><b>{{ stats.vehicles }}</b> vehicles</span><span><b>₹{{ '{:,.0f}'.format(stats.revenue) }}</b> paid revenue</span></div>
+  </div>
+  <div class="hero-side"><span class="status"><span class="dot"></span>System Live</span><div class="hero-orn"><svg class="ic"><use href="#i-gauge"/></svg></div></div>
+</div>
+
+<div class="grid stats stats-6">
+  <div class="card stat"><div class="stat-top"><div class="icon"><svg class="ic"><use href="#i-users"/></svg></div><span class="trend">Clients</span></div><div class="num" data-count="{{ stats.customers }}">{{ stats.customers }}</div><div class="label">Total Customers</div></div>
+  <div class="card stat"><div class="stat-top"><div class="icon purple"><svg class="ic"><use href="#i-car"/></svg></div><span class="trend">Fleet</span></div><div class="num" data-count="{{ stats.vehicles }}">{{ stats.vehicles }}</div><div class="label">Total Vehicles</div></div>
+  <div class="card stat"><div class="stat-top"><div class="icon"><svg class="ic"><use href="#i-calendar"/></svg></div><span class="trend">{{ stats.active }} active</span></div><div class="num" data-count="{{ stats.appointments }}">{{ stats.appointments }}</div><div class="label">Total Appointments</div></div>
+  <div class="card stat"><div class="stat-top"><div class="icon orange"><svg class="ic"><use href="#i-wrench"/></svg></div></div><div class="num" data-count="{{ stats.mechanics }}">{{ stats.mechanics }}</div><div class="label">Total Mechanics</div></div>
+  <div class="card stat"><div class="stat-top"><div class="icon red"><svg class="ic"><use href="#i-box"/></svg></div><span class="trend" style="color:var(--red);background:color-mix(in srgb,var(--red) 11%,transparent)">{{ low_stock|length }} low</span></div><div class="num" data-count="{{ stats.parts }}">{{ stats.parts }}</div><div class="label">Inventory Parts</div></div>
+  <div class="card stat"><div class="stat-top"><div class="icon green"><svg class="ic"><use href="#i-wallet"/></svg></div><span class="trend">Paid</span></div><div class="num" data-count="{{ '%.2f'|format(stats.revenue) }}" data-prefix="₹" data-decimals="2">₹{{ '%.2f'|format(stats.revenue) }}</div><div class="label">Paid Revenue</div></div>
+</div>
+
+<div class="grid cards-3" style="margin-top:18px">
+  <div class="card" style="grid-column:span 2"><div class="card-head"><div><h3>Revenue</h3><span>Paid invoices · last 6 months</span></div><span class="ai-pill"><svg class="ic"><use href="#i-trend"/></svg> LIVE</span></div>
+    <div class="chart" data-chart="bar" data-prefix="₹" data-label="Monthly revenue" data-points='{{ rev_pts|tojson }}' data-empty="No paid revenue yet — it will appear after the first payment."></div></div>
+  <div class="card"><div class="card-head"><div><h3>Appointment Status</h3><span>Across all bookings</span></div></div>
+    <div class="chart" data-chart="donut" data-center="BOOKINGS" data-label="Appointment status" data-points='{{ status_pts|tojson }}'></div></div>
+</div>
+
+<div class="grid cards-3" style="margin-top:18px">
+  <div class="card"><div class="card-head"><div><h3>Top Services</h3><span>Most requested</span></div></div>
+    <div class="chart" data-chart="hbar" data-points='{{ service_pts|tojson }}'></div></div>
+  <div class="card" style="grid-column:span 2"><div class="card-head"><div><h3>Workshop Load</h3><span>{{ stats.active }} active of {{ stats.appointments }} bookings</span></div></div>
+    <div class="kpi-row"><div class="kpi"><strong>{{ stats.appointments }}</strong><span>Total bookings</span></div><div class="kpi"><strong>{{ stats.active }}</strong><span>Active services</span></div><div class="kpi"><strong>₹{{ '%.0f'|format(stats.revenue) }}</strong><span>Paid revenue</span></div></div>
+    <div style="margin-top:22px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:8px"><span style="color:var(--muted)">Service workload</span><strong>{{ stats.active }}/{{ stats.appointments }}</strong></div><div class="progress"><span style="width:{{ ((stats.active / stats.appointments * 100) if stats.appointments else 0)|round }}%"></span></div></div>
+    <div class="actions" style="margin-top:24px">
+      <a class="btn" href="{{ url_for('appointments') }}"><svg class="ic"><use href="#i-calendar"/></svg> Manage Appointments</a><a class="btn secondary" href="{{ url_for('admin_vehicles') }}">Vehicles</a><a class="btn secondary" href="{{ url_for('inventory') }}">Inventory</a><a class="btn secondary" href="{{ url_for('reports') }}">Reports</a>
+    </div></div>
+</div>
+
+<div class="card low-stock" style="margin-top:18px">
+  <div class="card-head"><div><h3>Low Stock Alert</h3><span>{{ low_stock|length }} parts below minimum threshold — reorder required</span></div><span class="icon red" style="width:40px;height:40px"><svg class="ic"><use href="#i-alert"/></svg></span></div>
+  {% if low_stock %}
+    {% for p in low_stock %}
+    <div class="stock-row"><div class="icon red"><svg class="ic"><use href="#i-box"/></svg></div><div class="part"><strong>{{ p.name }}</strong><small>{{ p.part_no }} · {{ p.category }}</small></div><strong style="color:var(--red)">{{ p.stock }} left</strong><span style="font-size:11px;color:var(--muted)">min: {{ p.min_stock }}</span><a class="btn small secondary" href="{{ url_for('inventory') }}">Reorder</a></div>
+    {% endfor %}
+  {% else %}<div class="empty">Inventory levels are healthy.</div>{% endif %}
+</div>
+
+<div class="card" style="margin-top:18px"><div class="card-head"><div><h3>Recent Appointments</h3><span>Latest 10 bookings</span></div><input data-search="#recentTable" placeholder="Search customer, vehicle..." style="width:250px;max-width:100%"></div>
+<div class="table-wrap" style="border:0"><table id="recentTable"><thead><tr><th>Customer</th><th>Vehicle</th><th>Date</th><th>Service</th><th>Mechanic</th><th>Priority</th><th>Status</th></tr></thead><tbody>
+{% for a in recent %}<tr><td><strong>{{ a.customer }}</strong></td><td>{{ a.reg_no }}<small>{{ a.vehicle }}</small></td><td>{{ a.appointment_date[:16] }}</td><td>{{ a.service }}</td><td>{{ a.mechanic or 'Unassigned' }}</td><td><span class="badge {{ a.priority.lower() }}">{{ a.priority }}</span></td><td><span class="badge {{ 'started' if a.status=='Repair Started' else ('done' if a.status in ['Completed','Delivered'] else ('approved' if a.status=='Approved' else 'pending')) }}">{{ a.status }}</span></td></tr>{% else %}<tr><td colspan="7" class="empty">No appointments yet.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

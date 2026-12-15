@@ -1,0 +1,19 @@
+__pycache__/
+*.pyc
+.env
+vsms.db
+*.log
+.venv/
+venv/
+
+.vsms_secret_key
+# VSMS local databases and backups
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+backup/
+# Secret files
+.env
+.vsms_secret_key

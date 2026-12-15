@@ -1,0 +1,68 @@
+VSMS PROJECT STRUCTURE
+======================
+
+VSMS_Project/
+|
+|-- app.py                         # Flask application and core routes
+|-- wsgi.py                        # Production WSGI entry point
+|-- chatbot.py                     # AI assistant integration
+|-- config.py                      # Environment/configuration handling
+|-- requirements.txt               # Development/runtime dependencies
+|-- requirements-production.txt    # Production WSGI dependency
+|-- .env.example                   # Safe environment template (no secrets)
+|-- .env.production.example       # Production deployment template
+|-- PRODUCTION_README.md           # Production setup guide
+|-- PRODUCTION_ARCHITECTURE.md     # Nationwide production architecture
+|
+|-- ai/
+|   |-- __init__.py
+|   `-- analytics.py               # AI/ML analytics helpers
+|
+|-- templates/                     # Server-rendered web UI
+|   |-- admin_dashboard.html
+|   |-- customer_dashboard.html
+|   |-- appointments.html
+|   |-- vehicles.html
+|   |-- job_cards.html
+|   |-- invoices.html
+|   |-- payment.html
+|   |-- payments.html
+|   |-- chatbot.html
+|   `-- ...
+|
+|-- static/
+|   |-- css/
+|   |-- js/
+|   `-- qr/
+|
+|-- test_backend.py                # Backend/security smoke tests
+|-- run.bat                        # Development launcher
+`-- run_production.bat             # Production-style local launcher
+
+TARGET PRODUCTION ARCHITECTURE
+==============================
+
+Customer Phone / PC
+        |
+       HTTPS
+        v
+   Public Domain
+        |
+        v
+ Reverse Proxy / Load Balancer
+        |
+        v
+ VSMS Python Flask App
+        |
+   +----+----+
+   |         |
+   v         v
+PostgreSQL  Redis
+   |
+   v
+Backups / Storage
+
+NOTE:
+The target architecture above is for real deployment. The local development
+build may use SQLite. PostgreSQL/Redis must be provisioned and configured before
+nationwide production use.

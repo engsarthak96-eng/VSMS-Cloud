@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Vehicles{% endblock %}
+{% block content %}
+<div class="page-title"><span class="page-medal" aria-hidden="true"><svg class="ic"><use href="#i-car"/></svg></span><div><span class="eyebrow">{{ 'Fleet registry' if admin else 'My garage' }}</span><h1>{{ 'Vehicle Management' if admin else 'My Vehicles' }}</h1><p>{{ 'Register and manage all customer vehicles.' if admin else 'Your registered vehicles.' }}</p></div></div>
+<div class="grid cards-3">
+  <div class="card" style="grid-column:span 2"><div class="card-head"><h3>Vehicle Registry</h3></div><div class="table-wrap" style="border:0"><table><thead><tr>{% if admin %}<th>Customer</th>{% endif %}<th>Registration</th><th>Vehicle</th><th>Year</th><th>Fuel</th><th>Color</th></tr></thead><tbody>
+  {% for v in rows %}<tr>{% if admin %}<td>{{ v.customer }}</td>{% endif %}<td><strong>{{ v.reg_no }}</strong></td><td>{{ v.make }} {{ v.model }}</td><td>{{ v.year or '-' }}</td><td>{{ v.fuel }}</td><td>{{ v.color or '-' }}</td></tr>{% else %}<tr><td colspan="6" class="empty">No vehicles registered.</td></tr>{% endfor %}
+  </tbody></table></div></div>
+  <div class="card"><div class="card-head"><h3>Add Vehicle</h3></div>
+  <form method="post" action="{{ url_for('add_vehicle') if admin else url_for('customer_add_vehicle') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% if admin %}<div class="form-group"><label>Customer</label><select name="customer_id" required>{% for c in customers %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></div>{% endif %}
+  <div class="form-group" style="margin-top:10px"><label>Registration No.</label><input name="reg_no" required placeholder="MH12AB1234"></div>
+  <div class="form-group" style="margin-top:10px"><label>Make</label><input name="make" required placeholder="Mahindra"></div>
+  <div class="form-group" style="margin-top:10px"><label>Model</label><input name="model" required placeholder="Scorpio S11"></div>
+  <div class="form-grid" style="margin-top:10px"><div class="form-group"><label>Year</label><input name="year" type="number" min="1990" max="2035"></div><div class="form-group"><label>Fuel</label><select name="fuel"><option>Petrol</option><option>Diesel</option><option>CNG</option><option>EV</option><option>Hybrid</option></select></div></div>
+  <div class="form-group" style="margin-top:10px"><label>Color</label><input name="color" placeholder="Black"></div>
+  <button class="btn" style="width:100%;margin-top:15px">＋ Add Vehicle</button>
+  </form></div>
+</div>
+{% endblock %}

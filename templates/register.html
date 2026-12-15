@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+{% block public_content %}
+<div class="auth-shell register-shell">
+  <div class="auth-visual register-visual">
+    <a class="auth-brand" href="{{ url_for('index') }}"><span class="brand-mark">V</span><div><strong>VSMS</strong><span>Vehicle Service Management</span></div></a>
+    <div class="auth-hero-copy"><span class="eyebrow">Your vehicle. Your service. Your control.</span><h1>Everything your<br><em>vehicle needs.</em></h1><p>Create your secure VSMS account and keep your entire service journey organised — from booking to delivery.</p></div>
+    <div class="auth-glass"><div><svg class="ic"><use href="#i-route"/></svg><b>Live tracking</b><small>Every repair stage, in real time</small></div><div><svg class="ic"><use href="#i-badge"/></svg><b>Verified payments</b><small>Secure Razorpay checkout</small></div><div><svg class="ic"><use href="#i-history"/></svg><b>Service history</b><small>Every visit, beautifully kept</small></div></div>
+    <div class="auth-float"><svg class="ic"><use href="#i-shield"/></svg><div><strong>256-bit protected</strong><small>Private &amp; secure sessions</small></div></div>
+    <div class="auth-ring"></div>
+    <div class="auth-car"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><use href="#i-gauge"/></svg></div>
+  </div>
+  <div class="auth-panel register-panel">
+    <div class="mobile-brand"><span class="brand-mark">V</span><strong>VSMS</strong></div>
+    <div class="auth-heading"><span>GET STARTED</span><h2>Create your account</h2><p>Join a smarter, simpler vehicle service experience.</p></div>
+    {% with messages=get_flashed_messages(with_categories=true) %}{% for category,message in messages %}<div class="alert {{ category }}">{{ message }}</div>{% endfor %}{% endwith %}
+    <form method="post" action="{{ url_for('register') }}" class="auth-form" id="registerForm" autocomplete="on">
+       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-grid auth-grid">
+        <div class="form-group"><label for="regName">Full name</label><div class="input-icon"><svg class="ic"><use href="#i-user"/></svg><input id="regName" name="name" required maxlength="100" autocomplete="name" placeholder="Your full name"></div></div>
+        <div class="form-group"><label for="regPhone">Phone number</label><div class="input-icon"><svg class="ic"><use href="#i-phone"/></svg><input id="regPhone" name="phone" inputmode="tel" maxlength="15" autocomplete="tel" placeholder="10-digit mobile"></div></div>
+        <div class="form-group full"><label for="regEmail">Email address</label><div class="input-icon"><svg class="ic"><use href="#i-mail"/></svg><input id="regEmail" type="email" name="email" required maxlength="150" autocomplete="email" placeholder="you@example.com"></div></div>
+        <div class="form-group full"><label>Account type</label><div class="role-choice"><label><input type="radio" name="role" value="customer" checked><span><b><svg class="ic"><use href="#i-car"/></svg> Customer</b><small>Book and track vehicle service</small></span></label><label><input type="radio" name="role" value="admin"><span><b><svg class="ic"><use href="#i-settings"/></svg> Administrator</b><small>Manage a workshop installation</small></span></label></div></div>
+        <div class="form-group"><label for="regPassword">Password</label><div class="input-icon"><svg class="ic"><use href="#i-lock"/></svg><input id="regPassword" type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="Min. 8 characters"><button type="button" class="eye-btn" onclick="togglePass('regPassword',this)">Show</button></div><div class="strength"><i></i><i></i><i></i><i></i><small id="strengthText">Use letters + numbers</small></div></div>
+        <div class="form-group"><label for="regConfirm">Confirm password</label><div class="input-icon"><svg class="ic"><use href="#i-check"/></svg><input id="regConfirm" type="password" name="confirm_password" required minlength="8" autocomplete="new-password" placeholder="Re-enter password"><button type="button" class="eye-btn" onclick="togglePass('regConfirm',this)">Show</button></div></div>
+      </div>
+      <button class="btn auth-btn" type="submit">Create secure account <span><svg class="ic"><use href="#i-arrow"/></svg></span></button>
+    </form>
+    <div class="secure-strip"><svg class="ic"><use href="#i-shield"/></svg><div><strong>Your data stays protected</strong><small>Passwords are securely hashed and admin access is installation-bound.</small></div></div>
+    <div class="auth-footer">Already registered? <a href="{{ url_for('login') }}">Sign in</a></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script>function togglePass(id,b){const e=document.getElementById(id);e.type=e.type==='password'?'text':'password';b.textContent=e.type==='password'?'Show':'Hide';}const p=document.getElementById('regPassword'),t=document.getElementById('strengthText'),bars=document.querySelectorAll('.strength i');p.addEventListener('input',()=>{let v=p.value,s=0;if(v.length>=8)s++;if(/[A-Z]/.test(v)&&/[a-z]/.test(v))s++;if(/\d/.test(v))s++;if(/[^A-Za-z0-9]/.test(v))s++;bars.forEach((b,i)=>b.classList.toggle('on',i<s));t.textContent=s<2?'Use letters + numbers':s<4?'Good password':'Strong password';});</script>{% endblock %}

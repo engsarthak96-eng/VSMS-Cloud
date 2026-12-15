@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Book Service{% endblock %}
+{% block content %}
+<div class="page-title"><span class="page-medal" aria-hidden="true"><svg class="ic"><use href="#i-calendar"/></svg></span><div><span class="eyebrow">SMART BOOKING</span><h1>{{ tr("Book Service") }}</h1><p>Choose your preferred date and the latest date you need the vehicle. If the preferred date is full, the workshop can assign another date in your window.</p></div><span class="status"><span class="dot"></span> {{ settings.daily_capacity }} vehicles/day</span></div>
+<div class="card booking-card"><form method="post" id="bookingForm"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="form-grid">
+<div class="form-group"><label>{{ tr("Vehicle") }}</label><select name="vehicle_id" required>{% for v in vehicles %}<option value="{{ v.id }}">{{ v.reg_no }} — {{ v.make }} {{ v.model }}</option>{% endfor %}</select>{% if not vehicles %}<small style="color:var(--red)">Please register a vehicle first.</small>{% endif %}</div>
+<div class="form-group"><label>{{ tr("Service Type") }}</label><select name="service" id="serviceSelect" required>{% for s in services %}<option value="{{ s.name }}" data-price="{{ '%.2f'|format(s.price) }}">{{ s.name }} — ₹{{ '%.0f'|format(s.price) }}</option>{% endfor %}</select></div>
+<div class="form-group"><label>{{ tr("Preferred Service Date") }}</label><input type="date" name="service_date" id="serviceDate" min="{{ now.strftime('%Y-%m-%d') }}" required><small id="availabilityMessage" class="availability-message">Select a date to check workshop availability.</small></div>
+<div class="form-group"><label>{{ tr("Preferred Time") }}</label><input type="time" name="preferred_time" value="09:00" required></div>
+<div class="form-group"><label>{{ tr("Service Required By") }}</label><input type="date" name="required_by" id="requiredBy" min="{{ now.strftime('%Y-%m-%d') }}" required><small>Tell the workshop the latest date you need the vehicle. The owner will confirm an available date within this window.</small></div>
+<div class="form-group"><label>{{ tr("Preferred Mechanic") }}</label><select name="mechanic_id"><option value="">Auto assign</option>{% for m in mechanics %}<option value="{{ m.id }}">{{ m.name }} — {{ m.specialization }}</option>{% endfor %}</select></div>
+<div class="form-group"><label>{{ tr("Priority") }}</label><select name="priority"><option>Medium</option><option>High</option><option>Low</option></select></div>
+<div class="form-group full"><label>{{ tr("Additional Notes") }}</label><textarea name="notes" placeholder="Describe the problem or requested work..."></textarea></div>
+</div>
+<div class="booking-summary"><div><span>Selected service</span><strong id="summaryService">-</strong></div><div><span>Estimated service amount</span><strong id="summaryTotal">₹0.00</strong></div><div><span>Booking advance</span><strong>₹1,000.00</strong></div><div><span>Balance after booking</span><strong id="summaryBalance">₹0.00</strong></div></div>
+<div class="booking-notice">🔒 Your booking is confirmed only after the ₹1,000 Razorpay payment is successfully verified by the server. If the workshop date becomes unavailable, the owner can assign another date within your required-by window.</div>
+<button class="btn" style="margin-top:18px" id="submitBooking" {% if not vehicles %}disabled{% endif %}>{{ tr("Pay ₹1,000 & Confirm Booking →") }}</button>
+</form></div>
+{% endblock %}
+{% block scripts %}
+<script>
+const serviceSelect=document.getElementById('serviceSelect'), dateInput=document.getElementById('serviceDate'), timeInput=document.querySelector('input[name="preferred_time"]'), requiredBy=document.getElementById('requiredBy'), msg=document.getElementById('availabilityMessage'), btn=document.getElementById('submitBooking');
+function updatePrice(){const o=serviceSelect.options[serviceSelect.selectedIndex];const price=Number(o?.dataset.price||0);document.getElementById('summaryService').textContent=o?.text||'-';document.getElementById('summaryTotal').textContent='₹'+price.toFixed(2);document.getElementById('summaryBalance').textContent='₹'+Math.max(0,price-1000).toFixed(2);}
+async function checkDate(){const d=dateInput.value;if(!d){msg.textContent='Select a date to check workshop availability.';btn.disabled=true;return;}requiredBy.min=d;if(requiredBy.value && requiredBy.value<d)requiredBy.value=d;try{const t=timeInput.value||'09:00';const r=await fetch('{{ url_for("api_availability") }}?date='+encodeURIComponent(d)+'&time='+encodeURIComponent(t));const x=await r.json();msg.textContent=x.available?'✓ Preferred date is currently available · '+x.booked+'/'+x.capacity+' bookings; '+t+' slot is free':'ℹ '+x.reason+' You can still request this date; the workshop will assign an available date within your required-by window.';msg.className='availability-message '+(x.available?'available':'unavailable');btn.disabled=false;}catch(e){msg.textContent='Availability check is temporarily unavailable. You can submit a request and the workshop will confirm the date.';msg.className='availability-message unavailable';btn.disabled=false;}}
+serviceSelect.addEventListener('change',updatePrice);dateInput.addEventListener('change',checkDate);timeInput.addEventListener('change',checkDate);updatePrice();
+</script>
+{% endblock %}

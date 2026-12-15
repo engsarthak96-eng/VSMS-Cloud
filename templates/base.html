@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="{{ active_language or 'en' }}" data-theme="midnight" data-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0f" id="vsmsThemeColor">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icons/vsms-logo.svg') }}">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/vsms-icon-180.png') }}">
+<title>{% block title %}VSMS{% endblock %} — VSMS Vehicle Service Management</title>
+<script>
+/* Apply saved theme before first paint (prevents a flash of the wrong theme). */
+(function(){try{
+  var d=document.documentElement,t=localStorage.getItem('vsms:theme'),m=localStorage.getItem('vsms:mode');
+  try{if(sessionStorage.getItem('vsms:splash'))d.classList.add('no-splash');else sessionStorage.setItem('vsms:splash','1');}catch(e){d.classList.add('no-splash');}
+  if(['midnight','ocean','emerald','royal','sunset'].indexOf(t)<0)t='midnight';
+  if(m!=='dark'&&m!=='light')m=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
+  d.setAttribute('data-theme',t);d.setAttribute('data-mode',m);
+}catch(e){}})();
+</script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/vsms.css') }}?v=5">
+</head>
+<body>
+<div id="splash" aria-hidden="true"><div><div class="sp-mark">V</div><div class="sp-name">VSMS</div><div class="sp-sub">Vehicle Service Management</div><div class="sp-line"><i></i></div></div></div>
+{% include "_sprite.html" %}
+{% if session.get('user_id') %}
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="{{ url_for('dashboard') }}">
+      <span class="brand-mark">V</span>
+      <div><strong>VSMS</strong><small>{{ 'Workshop Suite' if role=='admin' else 'Client Lounge' }}</small></div>
+    </a>
+    {% if role == 'admin' %}
+    <div class="nav-title">Main Menu</div>
+    <nav class="nav" aria-label="Administrator navigation">
+      <a class="{{ 'active' if request.endpoint=='admin_dashboard' else '' }}" href="{{ url_for('admin_dashboard') }}"><svg class="ic"><use href="#i-dashboard"/></svg><span>{{ tr("Dashboard") }}</span></a>
+      <a class="{{ 'active' if request.endpoint=='customers' else '' }}" href="{{ url_for('customers') }}"><svg class="ic"><use href="#i-users"/></svg><span>{{ tr("Customers") }}</span></a>
+      <a class="{{ 'active' if request.endpoint in ['admin_vehicles'] else '' }}" href="{{ url_for('admin_vehicles') }}"><svg class="ic"><use href="#i-car"/></svg><span>{{ tr("Vehicles") }}</span></a>
+      <a class="{{ 'active' if request.endpoint=='mechanics' else '' }}" href="{{ url_for('mechanics') }}"><svg class="ic"><use href="#i-wrench"/></svg><span>{{ tr("Mechanics") }}</span></a>
+      <a class="{{ 'active' if request.endpoint=='admin_add_appointment' else '' }}" href="{{ url_for('admin_add_appointment') }}"><svg class="ic"><use href="#i-plus"/></svg><span>Add Appointment</span></a>
+      <a class="{{ 'active' if request.endpoint=='appointments' else '' }}" href="{{ url_for('appointments') }}"><svg class="ic"><use href="#i-calendar"/></svg><span>{{ tr("Appointments") }}</span></a>
+      <a class="{{ 'active' if request.endpoint=='inventory' else '' }}" href="{{ url_for('inventory') }}"><svg class="ic"><use href="#i-box"/></svg><span>Inventory</span></a>
+      <a class="{{ 'active' if request.endpoint in ['job_cards','create_job_card','update_job_card'] else '' }}" href="{{ url_for('job_cards') }}"><svg class="ic"><use href="#i-clipboard"/></svg><span>Job Cards</span></a>
+      <a class="{{ 'active' if request.endpoint=='invoices' else '' }}" href="{{ url_for('invoices') }}"><svg class="ic"><use href="#i-receipt"/></svg><span>Billing</span></a>
+      <a class="{{ 'active' if request.endpoint=='payments' else '' }}" href="{{ url_for('payments') }}"><svg class="ic"><use href="#i-wallet"/></svg><span>{{ tr("Payments") }}</span></a>
+      <a class="{{ 'active' if request.endpoint=='chatbot_page' else '' }}" href="{{ url_for('chatbot_page') }}"><svg class="ic"><use href="#i-bot"/></svg><span>AI Assistant</span></a>
+      <a class="{{ 'active' if request.endpoint=='feedback' else '' }}" href="{{ url_for('feedback') }}"><svg class="ic"><use href="#i-message"/></svg><span>Feedback</span></a>
+      <a class="{{ 'active' if request.endpoint=='reports' else '' }}" href="{{ url_for('reports') }}"><svg class="ic"><use href="#i-chart"/></svg><span>Reports</span></a>
+      <a class="{{ 'active' if request.endpoint=='analytics' else '' }}" href="{{ url_for('analytics') }}"><svg class="ic"><use href="#i-sparkles"/></svg><span>AI Analytics</span></a>
+      <a class="{{ 'active' if request.endpoint=='settings' else '' }}" href="{{ url_for('settings') }}"><svg class="ic"><use href="#i-settings"/></svg><span>Workshop Control</span></a>
+    </nav>
+    {% else %}
+    <div class="nav-title">My Account</div>
+    <nav class="nav" aria-label="Customer navigation">
+      <a class="{{ 'active' if request.endpoint=='customer_dashboard' else '' }}" href="{{ url_for('customer_dashboard') }}"><svg class="ic"><use href="#i-dashboard"/></svg><span>{{ tr("Dashboard") }}</span></a>
+      <a class="{{ 'active' if request.endpoint=='my_vehicles' else '' }}" href="{{ url_for('my_vehicles') }}"><svg class="ic"><use href="#i-car"/></svg><span>My Vehicles</span></a>
+      <a class="{{ 'active' if request.endpoint=='book_service' else '' }}" href="{{ url_for('book_service') }}"><svg class="ic"><use href="#i-calendar"/></svg><span>{{ tr("Book Service") }}</span></a>
+      <a class="{{ 'active' if request.endpoint=='appointments' else '' }}" href="{{ url_for('appointments') }}"><svg class="ic"><use href="#i-clipboard"/></svg><span>{{ tr("My Appointments") }}</span></a>
+      <a class="{{ 'active' if request.endpoint=='tracking' else '' }}" href="{{ url_for('tracking') }}"><svg class="ic"><use href="#i-map"/></svg><span>Live Tracking</span></a>
+      <a class="{{ 'active' if request.endpoint=='service_history' else '' }}" href="{{ url_for('service_history') }}"><svg class="ic"><use href="#i-history"/></svg><span>Service History</span></a>
+      <a class="{{ 'active' if request.endpoint=='invoices' else '' }}" href="{{ url_for('invoices') }}"><svg class="ic"><use href="#i-receipt"/></svg><span>{{ tr("Invoices") }}</span></a>
+      <a class="{{ 'active' if request.endpoint in ['payments','pay_invoice'] else '' }}" href="{{ url_for('payments') }}"><svg class="ic"><use href="#i-wallet"/></svg><span>{{ tr("Payments") }}</span></a>
+      <a class="{{ 'active' if request.endpoint=='chatbot_page' else '' }}" href="{{ url_for('chatbot_page') }}"><svg class="ic"><use href="#i-bot"/></svg><span>AI Assistant</span></a>
+      <a class="{{ 'active' if request.endpoint=='feedback' else '' }}" href="{{ url_for('feedback') }}"><svg class="ic"><use href="#i-message"/></svg><span>Feedback</span></a>
+      <a class="{{ 'active' if request.endpoint=='profile' else '' }}" href="{{ url_for('profile') }}"><svg class="ic"><use href="#i-user"/></svg><span>{{ tr("Profile") }}</span></a>
+    </nav>
+    {% endif %}
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="avatar">{{ (current_user or 'User')[:2].upper() }}</div>
+        <div><strong>{{ current_user }}</strong><small>{{ 'Administrator' if role=='admin' else 'Customer' }}</small></div>
+      </div>
+      <a class="sidebar-logout" href="{{ url_for('logout') }}"><svg class="ic"><use href="#i-logout"/></svg>{{ tr("Logout") }}</a>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu" aria-controls="sidebar"><svg class="ic"><use href="#i-menu"/></svg></button>
+        <div>
+          <div class="topbar-title">Welcome, {{ current_user }}</div>
+          <div class="topbar-sub">{{ now.strftime('%A, %d %B %Y') }}</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        {% if role %}<label class="language-switch" aria-label="Choose language"><svg class="ic"><use href="#i-globe"/></svg><select aria-label="Language" onchange="if(this.value){window.location.href='/language/'+this.value}">{% for code,label in languages.items() %}<option value="{{ code }}" {% if active_language==code %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>{% endif %}
+        {% include "_appearance.html" %}
+        {% if role == 'customer' %}<a class="icon-btn mobile-icon-btn" href="{{ url_for('chatbot_page') }}" aria-label="AI Assistant"><svg class="ic"><use href="#i-bot"/></svg></a>{% endif %}
+        <span class="status desktop-status"><span class="dot"></span>{{ 'System Live' if role=='admin' else 'Service Active' }}</span>
+        <div class="account-menu">
+          <button type="button" class="account-trigger" id="accountTrigger" aria-expanded="false" aria-haspopup="true" aria-label="Account menu">
+            <span class="avatar">{{ (current_user or 'User')[:2].upper() }}</span><span class="account-chevron"><svg class="ic"><use href="#i-chevron"/></svg></span>
+          </button>
+          <div class="account-dropdown" id="accountDropdown" aria-hidden="true">
+            <div class="account-header">
+              <div class="avatar account-avatar-large">{{ (current_user or 'User')[:2].upper() }}</div>
+              <div class="account-details"><strong>{{ current_user or 'User' }}</strong><span>{{ session.get('email','') }}</span><small>{{ 'Administrator' if role=='admin' else 'Customer' }}</small></div>
+            </div>
+            <div class="account-divider"></div>
+            <a class="account-item" href="{{ url_for('profile') }}"><span class="ic-wrap"><svg class="ic"><use href="#i-user"/></svg></span><div><strong>My Profile</strong><small>View account details</small></div></a>
+            <a class="account-item" href="{{ url_for('profile') }}#personal-information"><span class="ic-wrap"><svg class="ic"><use href="#i-edit"/></svg></span><div><strong>Edit Profile</strong><small>Update details &amp; save changes</small></div></a>
+            <a class="account-item" href="{{ url_for('settings') if role=='admin' else url_for('profile') }}"><span class="ic-wrap"><svg class="ic"><use href="#i-settings"/></svg></span><div><strong>{{ 'Workshop Settings' if role=='admin' else 'Account Settings' }}</strong><small>Security &amp; preferences</small></div></a>
+            <div class="account-divider"></div>
+            <a class="account-item logout-item" href="{{ url_for('logout') }}"><span class="ic-wrap"><svg class="ic"><use href="#i-logout"/></svg></span><div><strong>Logout</strong><small>Sign out securely</small></div></a>
+          </div>
+        </div>
+      </div>
+    </header>
+    <section class="content">
+      {% with messages=get_flashed_messages(with_categories=true) %}
+        {% for category,message in messages %}<div class="alert {{ category }}">{{ message }}</div>{% endfor %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </section>
+    <div class="footer">VSMS · VEHICLE SERVICE MANAGEMENT SYSTEM · © 2026</div>
+  </main>
+</div>
+{% if role == 'customer' %}
+<nav class="mobile-bottom-nav" aria-label="Customer quick navigation">
+  <a class="{{ 'active' if request.endpoint=='customer_dashboard' else '' }}" href="{{ url_for('customer_dashboard') }}"><svg class="ic"><use href="#i-home"/></svg><span>Home</span></a>
+  <a class="{{ 'active' if request.endpoint=='my_vehicles' else '' }}" href="{{ url_for('my_vehicles') }}"><svg class="ic"><use href="#i-car"/></svg><span>Vehicles</span></a>
+  <a class="mobile-primary" href="{{ url_for('book_service') }}"><span class="ic-fab"><svg class="ic"><use href="#i-plus"/></svg></span><span>Book</span></a>
+  <a class="{{ 'active' if request.endpoint in ['appointments','tracking'] else '' }}" href="{{ url_for('tracking') }}"><svg class="ic"><use href="#i-map"/></svg><span>Track</span></a>
+  <a class="{{ 'active' if request.endpoint=='profile' else '' }}" href="{{ url_for('profile') }}"><svg class="ic"><use href="#i-user"/></svg><span>Profile</span></a>
+</nav>
+{% else %}
+<nav class="mobile-bottom-nav admin-mobile-nav" aria-label="Administrator quick navigation">
+  <a class="{{ 'active' if request.endpoint=='admin_dashboard' else '' }}" href="{{ url_for('admin_dashboard') }}"><svg class="ic"><use href="#i-home"/></svg><span>Home</span></a>
+  <a class="{{ 'active' if request.endpoint=='appointments' else '' }}" href="{{ url_for('appointments') }}"><svg class="ic"><use href="#i-calendar"/></svg><span>Jobs</span></a>
+  <a class="mobile-primary" href="{{ url_for('admin_add_appointment') }}"><span class="ic-fab"><svg class="ic"><use href="#i-plus"/></svg></span><span>New</span></a>
+  <button type="button" id="menuBtn2" aria-label="Open full menu"><svg class="ic"><use href="#i-menu"/></svg><span>Menu</span></button>
+  <a class="{{ 'active' if request.endpoint=='profile' else '' }}" href="{{ url_for('profile') }}"><svg class="ic"><use href="#i-user"/></svg><span>Profile</span></a>
+</nav>
+{% endif %}
+{% else %}
+<div class="public-dock">{% include "_appearance.html" %}</div>
+{% block public_content %}{% endblock %}
+{% endif %}
+{% block scripts %}{% endblock %}
+<script>
+(function(){
+  const token = document.querySelector('meta[name="csrf-token"]')?.content;
+  if (!token) return;
+  document.querySelectorAll('form[method="post"], form[method="POST"]').forEach(function(form){
+    if (!form.querySelector('input[name="csrf_token"]')) {
+      const input=document.createElement('input');
+      input.type='hidden'; input.name='csrf_token'; input.value=token;
+      form.appendChild(input);
+    }
+  });
+})();
+</script>
+<script src="{{ url_for('static', filename='js/charts.js') }}?v=5"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}?v=5"></script>
+</body>
+</html>

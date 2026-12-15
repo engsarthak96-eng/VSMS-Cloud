@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Customer Dashboard{% endblock %}
+{% block content %}
+{% set gh = now.hour %}{% set greet = 'morning' if gh < 12 else ('afternoon' if gh < 17 else 'evening') %}
+<div class="hero lux-hero">
+  <div>
+    <span class="eyebrow">Client lounge</span>
+    <h1>Good {{ greet }}, <em>{{ current_user }}</em></h1>
+    <p>{{ now.strftime('%A, %d %B %Y') }} · {% if active %}Your {{ active.service }} is currently <b style="color:var(--accent-2)">{{ active.status }}</b>.{% else %}Your vehicles are ready for their next service whenever you are.{% endif %}</p>
+    <div class="actions"><a class="btn" href="{{ url_for('book_service') }}"><svg class="ic"><use href="#i-calendar"/></svg> Book a Service</a><a class="btn secondary" href="{{ url_for('tracking') }}">Live Tracking</a></div>
+  </div>
+  <div class="hero-side"><span class="status"><span class="dot"></span>Service Active</span><div class="hero-orn"><svg class="ic"><use href="#i-car"/></svg></div></div>
+</div>
+<div class="grid stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+  <div class="card stat"><div class="stat-top"><div class="icon"><svg class="ic"><use href="#i-car"/></svg></div></div><div class="num" data-count="{{ vehicles|length }}">{{ vehicles|length }}</div><div class="label">Vehicles Registered</div></div>
+  <div class="card stat"><div class="stat-top"><div class="icon purple"><svg class="ic"><use href="#i-calendar"/></svg></div></div><div class="num" data-count="{{ appointments|length }}">{{ appointments|length }}</div><div class="label">Total Appointments</div></div>
+  <div class="card stat"><div class="stat-top"><div class="icon orange"><svg class="ic"><use href="#i-wrench"/></svg></div></div><div class="num" data-count="{{ 1 if active else 0 }}">{{ 1 if active else 0 }}</div><div class="label">Active Service</div></div>
+</div>
+
+{% if active %}
+<div class="card live-tracking-card" style="margin-top:18px"><div class="card-head"><div><h3>{{ active.service }}</h3><span>{{ active.reg_no }} · {{ active.vehicle }} · Mechanic: {{ active.mechanic or 'To be assigned' }}</span></div><span class="live-chip"><span class="dot"></span> LIVE TRACKING</span></div>
+<div class="timeline">
+{% set stages=['Request Received','Approved','Repair Started','Parts & Quality Check','Vehicle Delivered'] %}
+{% set current={'Pending':1,'Approved':2,'Repair Started':3,'Completed':5,'Delivered':5}.get(active.status,1) %}
+{% for s in stages %}<div class="step {{ 'done' if loop.index < current else ('active' if loop.index == current else '') }}"><div class="circle">{{ '✓' if loop.index < current else loop.index }}</div><p>{{ s }}</p><small>{{ 'Completed' if loop.index < current else ('In progress' if loop.index==current else 'Awaiting') }}</small></div>{% endfor %}
+</div><div style="text-align:right;margin-top:22px"><a class="btn" href="{{ url_for('tracking') }}">Open Live Tracking <svg class="ic"><use href="#i-arrow"/></svg></a></div></div>
+{% endif %}
+
+<div class="grid cards-4" style="margin-top:18px">
+<a class="card" href="{{ url_for('book_service') }}"><div class="icon" style="margin-bottom:16px"><svg class="ic"><use href="#i-calendar"/></svg></div><h3>Book a Service</h3><p>Schedule a new service appointment.</p></a>
+<a class="card" href="{{ url_for('tracking') }}"><div class="icon purple" style="margin-bottom:16px"><svg class="ic"><use href="#i-map"/></svg></div><h3>Live Tracking</h3><p>Check real-time repair status.</p></a>
+<a class="card" href="{{ url_for('invoices') }}"><div class="icon green" style="margin-bottom:16px"><svg class="ic"><use href="#i-receipt"/></svg></div><h3>View Invoices</h3><p>Review service bills and payment status.</p></a>
+<a class="card" href="{{ url_for('appointments') }}"><div class="icon orange" style="margin-bottom:16px"><svg class="ic"><use href="#i-history"/></svg></div><h3>Service History</h3><p>Full history of your services.</p></a>
+</div>
+
+<div class="card" style="margin-top:18px"><div class="card-head"><div><h3>My Appointments</h3><span>Your most recent bookings</span></div><a href="{{ url_for('appointments') }}" class="btn small secondary">View all <svg class="ic"><use href="#i-arrow"/></svg></a></div>
+<div class="table-wrap" style="border:0"><table><thead><tr><th>Service</th><th>Vehicle</th><th>Date</th><th>Mechanic</th><th>Status</th><th>Amount</th></tr></thead><tbody>
+{% for a in appointments[:6] %}<tr><td><strong>{{ a.service }}</strong></td><td>{{ a.reg_no }}</td><td>{{ a.appointment_date[:16] }}</td><td>{{ a.mechanic or 'Pending assignment' }}</td><td><span class="badge {{ 'started' if a.status=='Repair Started' else ('done' if a.status in ['Completed','Delivered'] else ('approved' if a.status=='Approved' else 'pending')) }}">{{ a.status }}</span></td><td>₹{{ '%.2f'|format(a.amount) }}</td></tr>{% else %}<tr><td colspan="6" class="empty">No appointments yet — book your first service.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(async function(){
+ const title=document.getElementById('aiMaintenanceTitle'), msg=document.getElementById('aiMaintenanceMessage'), due=document.getElementById('aiMaintenanceDue');
+ if(!title)return;
+ try{const r=await fetch('/api/maintenance-recommendation',{cache:'no-store'}); const d=await r.json(); if(!r.ok)throw new Error(); title.textContent=d.title; msg.textContent=d.message; due.textContent=d.due+' · '+d.confidence;}catch(e){title.textContent='AI maintenance plan unavailable';msg.textContent='Complete or record a service to unlock a history-based recommendation.';due.textContent='Keep your service history updated.';}
+})();
+</script>
+{% endblock %}

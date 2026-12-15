@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block public_content %}
+<div class="lp">
+  <div class="lp-orb o1"></div><div class="lp-orb o2"></div>
+  <nav class="lp-nav">
+    <a class="lp-brand" href="{{ url_for('index') }}">
+      <span class="brand-mark">V</span>
+      <div><strong>VSMS</strong><small>Vehicle Service Management</small></div>
+    </a>
+    <div class="lp-links"><a href="#features">Features</a><a href="#themes">Themes</a><a href="#journey">Journey</a><a href="#security">Security</a></div>
+    <div class="lp-actions">
+      <a class="btn secondary small" href="{{ url_for('login') }}">Sign in</a>
+      <a class="btn small" href="{{ url_for('register') }}">Get started <svg class="ic"><use href="#i-arrow"/></svg></a>
+    </div>
+  </nav>
+
+  <div class="lp-wrap">
+    <section class="lp-hero">
+      <div>
+        <span class="eyebrow">The new standard in workshop care</span>
+        <h1>Service your vehicle <em>in luxury.</em></h1>
+        <p class="lead">A refined platform for premium workshops and the customers they serve — effortless booking, live repair tracking, transparent billing and verified secure payments, all in one beautiful place.</p>
+        <div class="lp-cta">
+          <a class="btn" href="{{ url_for('register') }}">Create your account <svg class="ic"><use href="#i-arrow"/></svg></a>
+          <a class="btn secondary" href="{{ url_for('login') }}">Sign in</a>
+        </div>
+        <div class="lp-trust">
+          <div><strong>24/7</strong><span>Online booking</span></div>
+          <div><strong>Live</strong><span>Repair tracking</span></div>
+          <div><strong>100%</strong><span>Verified payments</span></div>
+        </div>
+      </div>
+      <div class="lp-visual" aria-hidden="true">
+        <div class="lp-window">
+          <div class="lp-win-top"><i></i><i></i><i></i><b>VSMS · WORKSHOP SUITE</b></div>
+          <div class="lp-win-body">
+            <div class="lp-win-side"><svg class="ic on"><use href="#i-dashboard"/></svg><svg class="ic"><use href="#i-users"/></svg><svg class="ic"><use href="#i-car"/></svg><svg class="ic"><use href="#i-calendar"/></svg><svg class="ic"><use href="#i-receipt"/></svg><svg class="ic"><use href="#i-chart"/></svg></div>
+            <div class="lp-win-main">
+              <div class="lp-kpis"><div><small>Revenue</small><strong>₹4.8L</strong></div><div><small>Active</small><strong>18</strong></div><div><small>Clients</small><strong>246</strong></div></div>
+              <div class="lp-chart"><i style="height:38%"></i><i style="height:55%"></i><i style="height:44%"></i><i style="height:72%"></i><i style="height:60%"></i><i style="height:88%"></i><i style="height:76%"></i></div>
+              <div class="lp-rows"><div><span>Full Service · MH12 AB 1234</span><em>Repair Started</em></div><div><span>Brake Overhaul · MH14 XY 9087</span><em>Approved</em></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="lp-float f1"><svg class="ic"><use href="#i-badge"/></svg><div><strong>Payment verified</strong><small>Razorpay · ₹1,000 advance</small></div></div>
+        <div class="lp-float f2"><svg class="ic"><use href="#i-map"/></svg><div><strong>Vehicle ready soon</strong><small>Quality check in progress</small></div></div>
+      </div>
+    </section>
+
+    <div class="lp-marquee" aria-hidden="true"><div class="lp-marquee-track"><span>SMART BOOKING</span><span>LIVE TRACKING</span><span>SECURE PAYMENTS</span><span>DIGITAL RECEIPTS</span><span>AI INSIGHTS</span><span>SERVICE HISTORY</span><span>SMART BOOKING</span><span>LIVE TRACKING</span><span>SECURE PAYMENTS</span><span>DIGITAL RECEIPTS</span><span>AI INSIGHTS</span><span>SERVICE HISTORY</span></div></div>
+    <section class="lp-section" id="features">
+      <div class="lp-head reveal"><span class="eyebrow">Crafted for excellence</span><h2>Everything a premium workshop needs</h2><p>From the first booking to the final handover, every touchpoint is designed to feel effortless, transparent and beautifully simple.</p></div>
+      <div class="lp-features">
+        <div class="lp-feature reveal"><div class="icon"><svg class="ic"><use href="#i-calendar"/></svg></div><h3>Smart Booking</h3><p>Pick a date, service and mechanic. Live availability and a secure advance keep every slot guaranteed.</p></div>
+        <div class="lp-feature reveal"><div class="icon purple"><svg class="ic"><use href="#i-route"/></svg></div><h3>Live Tracking</h3><p>Follow your vehicle from request to delivery in real time, with instant notifications at every stage.</p></div>
+        <div class="lp-feature reveal"><div class="icon green"><svg class="ic"><use href="#i-receipt"/></svg></div><h3>Billing &amp; Receipts</h3><p>Clear invoices, verified Razorpay payments and elegant PDF receipts you can download anytime.</p></div>
+        <div class="lp-feature reveal"><div class="icon orange"><svg class="ic"><use href="#i-clipboard"/></svg></div><h3>Job Cards &amp; Inventory</h3><p>Inspection notes, labour, parts used and automatic low-stock alerts — total workshop control.</p></div>
+        <div class="lp-feature reveal"><div class="icon"><svg class="ic"><use href="#i-sparkles"/></svg></div><h3>AI Insights</h3><p>Demand forecasting and an offline AI assistant help you plan capacity and answer clients instantly.</p></div>
+        <div class="lp-feature reveal"><div class="icon red"><svg class="ic"><use href="#i-shield"/></svg></div><h3>Private &amp; Secure</h3><p>Hashed passwords, CSRF protection, role-based access and installation-bound administrator security.</p></div>
+      </div>
+    </section>
+
+    <section class="lp-section" id="themes">
+      <div class="lp-head reveal"><span class="eyebrow">Signature looks</span><h2>Make it unmistakably yours</h2><p>Five hand-tuned luxury themes, each in light and dark. Try one now — it applies instantly across the whole platform.</p></div>
+      <div class="lp-themes reveal">
+        <button type="button" class="lp-theme" data-theme-choice="midnight"><span class="theme-swatch sw-midnight lp-theme-art"></span><strong>Obsidian Gold</strong><small>Black &amp; champagne gold</small></button>
+        <button type="button" class="lp-theme" data-theme-choice="ocean"><span class="theme-swatch sw-ocean lp-theme-art"></span><strong>Royal Sapphire</strong><small>Deep navy &amp; sapphire</small></button>
+        <button type="button" class="lp-theme" data-theme-choice="emerald"><span class="theme-swatch sw-emerald lp-theme-art"></span><strong>Emerald Estate</strong><small>Racing green &amp; mint</small></button>
+        <button type="button" class="lp-theme" data-theme-choice="royal"><span class="theme-swatch sw-royal lp-theme-art"></span><strong>Imperial Violet</strong><small>Regal purple &amp; lavender</small></button>
+        <button type="button" class="lp-theme" data-theme-choice="sunset"><span class="theme-swatch sw-sunset lp-theme-art"></span><strong>Copper Sunset</strong><small>Burgundy &amp; warm copper</small></button>
+      </div>
+      <div class="seg reveal" style="max-width:280px;margin:28px auto 0"><button type="button" data-mode-choice="light"><svg class="ic"><use href="#i-sun"/></svg>Light</button><button type="button" data-mode-choice="dark"><svg class="ic"><use href="#i-moon"/></svg>Dark</button></div>
+    </section>
+
+    <section class="lp-section" id="journey">
+      <div class="lp-head reveal"><span class="eyebrow">The journey</span><h2>Three steps to a flawless service</h2></div>
+      <div class="lp-steps">
+        <div class="lp-step reveal"><h3>Book</h3><p>Register your vehicle and reserve a slot in under a minute, with a secure advance payment.</p></div>
+        <div class="lp-step reveal"><h3>Track</h3><p>Watch every stage — approval, repair, quality check and delivery — live on your phone.</p></div>
+        <div class="lp-step reveal"><h3>Collect</h3><p>Pay the balance securely, download your receipt and drive away with a full digital service history.</p></div>
+      </div>
+    </section>
+
+    <section class="lp-band reveal" id="security">
+      <span class="eyebrow" style="color:var(--accent-2)">Ready when you are</span>
+      <h2>Experience service the way it should feel.</h2>
+      <p>Join VSMS today — choose from five signature themes in light or dark, on every device.</p>
+      <div class="lp-cta" style="justify-content:center"><a class="btn" href="{{ url_for('register') }}">Create free account <svg class="ic"><use href="#i-arrow"/></svg></a><a class="btn secondary" href="{{ url_for('login') }}">Sign in</a></div>
+    </section>
+  </div>
+  <footer class="lp-footer">VSMS · VEHICLE SERVICE MANAGEMENT SYSTEM · © 2026</footer>
+</div>
+{% endblock %}

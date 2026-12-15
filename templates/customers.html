@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Customers{% endblock %}
+{% block content %}
+<div class="page-title"><span class="page-medal" aria-hidden="true"><svg class="ic"><use href="#i-users"/></svg></span><div><span class="eyebrow">Client directory</span><h1>Customers</h1><p>Manage customer accounts and registered vehicles.</p></div></div>
+<div class="grid cards-3">
+<div class="card" style="grid-column:span 2"><div class="card-head"><h3>{{ rows|length }} Customers</h3><input data-search="#customersTable" placeholder="Search customer..." style="width:200px;padding:8px 10px"></div><div class="table-wrap" style="border:0"><table id="customersTable"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Vehicles</th><th>Joined</th></tr></thead><tbody>{% for c in rows %}<tr><td><strong>{{ c.name }}</strong></td><td>{{ c.email }}</td><td>{{ c.phone or '-' }}</td><td>{{ c.vehicle_count }}</td><td>{{ c.created_at[:10] if c.created_at else '-' }}</td></tr>{% else %}<tr><td colspan="5" class="empty">No customers found.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="card"><div class="card-head"><h3>Add Customer</h3></div><form method="post" action="{{ url_for('add_customer') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div class="form-group"><label>Full Name</label><input name="name" required></div><div class="form-group" style="margin-top:10px"><label>Email</label><input name="email" type="email" required></div><div class="form-group" style="margin-top:10px"><label>Phone</label><input name="phone"></div><div class="form-group" style="margin-top:10px"><label>Login Password</label><input name="password" placeholder="Create a strong password"></div><button class="btn" style="width:100%;margin-top:15px">＋ Create Customer</button></form></div>
+</div>
+{% endblock %}

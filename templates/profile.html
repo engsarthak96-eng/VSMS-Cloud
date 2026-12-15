@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<div class="mobile-page-head"><span class="page-medal" aria-hidden="true"><svg class="ic"><use href="#i-user"/></svg></span><a class="back-btn" href="{{ url_for('customer_dashboard') if role=='customer' else url_for('dashboard') }}">‹</a><div><span class="eyebrow">Your account</span><h1>My Profile</h1><p>Manage your personal account and security.</p></div></div>
+
+<div class="profile-layout">
+  <section class="card profile-hero-card">
+    <div class="profile-avatar-large">{{ user.name[:2].upper() }}</div>
+    <h2>{{ user.name }}</h2>
+    <p>{{ user.email }}</p>
+    <span class="profile-role">{{ user.role|capitalize }}</span>
+    <div class="profile-shortcuts">
+      <a href="{{ url_for('my_vehicles') if role=='customer' else url_for('admin_vehicles') }}"><span><svg class="ic"><use href="#i-car"/></svg></span><strong>Vehicles</strong></a>
+      {% if role=='customer' %}<a href="{{ url_for('service_history') }}"><span><svg class="ic"><use href="#i-history"/></svg></span><strong>History</strong></a>{% endif %}
+      <a href="{{ url_for('logout') }}"><span><svg class="ic"><use href="#i-logout"/></svg></span><strong>Logout</strong></a>
+    </div>
+  </section>
+
+  <section class="card" id="personal-information">
+    <div class="card-head"><div><h3>Personal Information</h3><span>Keep your contact details up to date.</span></div></div>
+    <form method="post" class="form-grid">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="profile">
+      <div class="form-group"><label>Full Name</label><input name="name" value="{{ user.name }}" autocomplete="name" required></div>
+      <div class="form-group"><label>Mobile Number</label><input name="phone" value="{{ user.phone }}" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile number"></div>
+      <div class="form-group full"><label>Email Address</label><input value="{{ user.email }}" disabled></div>
+      <div class="form-group full"><button class="btn" type="submit">Save Profile Changes</button></div>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><div><h3>Change Password</h3><span>Use at least 8 characters with letters and numbers.</span></div></div>
+    <form method="post" class="form-grid">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="password">
+      <div class="form-group full"><label>Current Password</label><input type="password" name="current_password" autocomplete="current-password" required></div>
+      <div class="form-group"><label>New Password</label><input type="password" name="new_password" autocomplete="new-password" required></div>
+      <div class="form-group"><label>Confirm New Password</label><input type="password" name="confirm_password" autocomplete="new-password" required></div>
+      <div class="form-group full"><button class="btn secondary" type="submit">Update Password</button></div>
+    </form>
+  </section>
+</div>
+{% endblock %}

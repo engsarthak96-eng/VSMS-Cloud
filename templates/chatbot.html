@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}AI Service Assistant{% endblock %}
+{% block content %}
+<div class="page-head"><span class="page-medal" aria-hidden="true"><svg class="ic"><use href="#i-bot"/></svg></span>
+  <div><span class="eyebrow">Concierge</span><h1>AI Service Assistant</h1><p>VSMS AI/ML chatbot for instant vehicle-service support.</p></div><span class="ai-pill"><svg class="ic"><use href="#i-sparkles"/></svg> ONLINE</span>
+</div>
+<div class="chatbot-card">
+  <div id="chatMessages" class="chat-messages">
+    <div class="chat-msg bot"><strong>VSMS AI</strong><br>Hi! 👋 Ask me about service booking, status, invoices, payments or vehicles.</div>
+  </div>
+  <form id="chatForm" class="chat-form">
+    <input id="chatInput" type="text" autocomplete="off" placeholder="Ask something about your vehicle service..." required>
+    <button type="submit">Send <svg class="ic"><use href="#i-send"/></svg></button>
+  </form>
+  <div class="chat-suggestions">
+    <button type="button" data-q="How can I book a service?">Book service</button>
+    <button type="button" data-q="How can I pay my bill?">Payment</button>
+    <button type="button" data-q="How do I check service status?">Service status</button>
+    <button type="button" data-q="What services do you provide?">Services</button>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+{% endblock %}
