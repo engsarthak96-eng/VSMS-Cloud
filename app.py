@@ -478,6 +478,10 @@ def rate_limited(key, limit=8, window=300):
 
 @app.before_request
 def security_guard():
+    # Mobile API authenticates with bearer tokens, not browser CSRF sessions.
+    if request.path.startswith("/api/mobile/"):
+        return None
+
     # Ensure every browser session has a CSRF nonce before any form is rendered.
     # This also makes the token available consistently on fresh browser tabs.
     if "csrf_token" not in session:
@@ -1593,6 +1597,268 @@ def server_error(_):
     return render_template("error.html", code=500, message="Something went wrong. Please try again."), 500
 
 init_db()
+
+
+# ============================================================
+# VSMS MOBILE AUTHENTICATION API
+# ============================================================
+from flask import g, jsonify, request
+from functools import wraps as _mobile_wraps
+from datetime import datetime as _mobile_datetime, timedelta as _mobile_timedelta
+from secrets import token_urlsafe as _mobile_token_urlsafe
+from werkzeug.security import check_password_hash as _mobile_check_password_hash
+import hashlib as _mobile_hashlib
+def _mobile_hash_token(value):
+    return _mobile_hashlib.sha256(value.encode("utf-8")).hexdigest()
+def init_mobile_auth_db():
+    conn = db()
+    try:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS mobile_sessions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                access_token_hash TEXT NOT NULL UNIQUE,
+                refresh_token_hash TEXT NOT NULL UNIQUE,
+                access_expires_at TEXT NOT NULL,
+                refresh_expires_at TEXT NOT NULL,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                last_used_at TEXT,
+                revoked_at TEXT,
+                FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+            )
+        """)
+        conn.execute("""
+            CREATE INDEX IF NOT EXISTS idx_mobile_sessions_user
+            ON mobile_sessions(user_id)
+        """)
+        conn.commit()
+    finally:
+        conn.close()
+def _mobile_generate_tokens():
+    now = _mobile_datetime.now()
+    return {
+        "access_token": _mobile_token_urlsafe(48),
+        "refresh_token": _mobile_token_urlsafe(64),
+        "access_expires_at": (now + _mobile_timedelta(minutes=15)).isoformat(),
+        "refresh_expires_at": (now + _mobile_timedelta(days=30)).isoformat()
+    }
+def _mobile_save_session(conn, user_id, tokens):
+    conn.execute("""
+        INSERT INTO mobile_sessions
+        (user_id, access_token_hash, refresh_token_hash,
+         access_expires_at, refresh_expires_at)
+        VALUES (?, ?, ?, ?, ?)
+    """, (
+        user_id,
+        _mobile_hash_token(tokens["access_token"]),
+        _mobile_hash_token(tokens["refresh_token"]),
+        tokens["access_expires_at"],
+        tokens["refresh_expires_at"]
+    ))
+def _mobile_admin_license_ok(conn):
+    license_row = ensure_installation_license(conn)
+    return bool(
+        license_row
+        and license_row["device_fingerprint"]
+        and compare_device(license_row["device_fingerprint"])
+    )
+def mobile_auth_required(fn):
+    @_mobile_wraps(fn)
+    def wrapper(*args, **kwargs):
+        header = request.headers.get("Authorization", "")
+        if not header.startswith("Bearer "):
+            return jsonify(error="Authentication token required."), 401
+        raw_token = header[7:].strip()
+        if not raw_token or len(raw_token) > 512:
+            return jsonify(error="Invalid authentication token."), 401
+        conn = db()
+        try:
+            now = _mobile_datetime.now().isoformat()
+            row = conn.execute("""
+                SELECT s.id AS session_id, s.user_id, u.name, u.email,
+                       u.role, u.phone, u.status
+                FROM mobile_sessions s
+                JOIN users u ON u.id = s.user_id
+                WHERE s.access_token_hash = ?
+                  AND s.revoked_at IS NULL
+                  AND s.access_expires_at > ?
+                  AND u.status = 'Active'
+            """, (_mobile_hash_token(raw_token), now)).fetchone()
+            if not row:
+                return jsonify(error="Session expired or invalid. Please sign in again."), 401
+            if row["role"] == "admin" and not _mobile_admin_license_ok(conn):
+                conn.execute(
+                    "UPDATE mobile_sessions SET revoked_at=CURRENT_TIMESTAMP WHERE id=?",
+                    (row["session_id"],)
+                )
+                conn.commit()
+                return jsonify(error="Workshop administrator license verification failed."), 403
+            conn.execute(
+                "UPDATE mobile_sessions SET last_used_at=CURRENT_TIMESTAMP WHERE id=?",
+                (row["session_id"],)
+            )
+            conn.commit()
+            g.mobile_user = dict(row)
+            g.mobile_session_id = row["session_id"]
+        finally:
+            conn.close()
+        return fn(*args, **kwargs)
+    return wrapper
+@app.route("/api/mobile/login", methods=["POST"])
+def mobile_login():
+    data = request.get_json(silent=True) or {}
+    email = str(data.get("email", "")).strip().lower()
+    password = data.get("password", "")
+    if not isinstance(password, str) or not email or not password:
+        return jsonify(error="Email and password are required."), 400
+    if len(email) > 254 or len(password) > 256:
+        return jsonify(error="Invalid login details."), 400
+    conn = db()
+    try:
+        user = conn.execute("""
+            SELECT id, name, email, password, role, phone, status
+            FROM users
+            WHERE lower(email)=? AND status='Active'
+        """, (email,)).fetchone()
+        if not user or not _mobile_check_password_hash(user["password"], password):
+            return jsonify(error="Invalid email or password."), 401
+        if user["role"] == "admin" and not _mobile_admin_license_ok(conn):
+            return jsonify(error="Workshop administrator license verification failed."), 403
+        tokens = _mobile_generate_tokens()
+        _mobile_save_session(conn, user["id"], tokens)
+        conn.commit()
+        return jsonify(
+            success=True,
+            token_type="Bearer",
+            access_token=tokens["access_token"],
+            refresh_token=tokens["refresh_token"],
+            access_expires_at=tokens["access_expires_at"],
+            refresh_expires_at=tokens["refresh_expires_at"],
+            user={
+                "id": user["id"],
+                "name": user["name"],
+                "email": user["email"],
+                "role": user["role"],
+                "phone": user["phone"] or ""
+            }
+        ), 200
+    finally:
+        conn.close()
+@app.route("/api/mobile/refresh", methods=["POST"])
+def mobile_refresh():
+    data = request.get_json(silent=True) or {}
+    old_refresh = data.get("refresh_token", "")
+    if not isinstance(old_refresh, str) or not old_refresh or len(old_refresh) > 512:
+        return jsonify(error="Refresh token is required."), 400
+    conn = db()
+    try:
+        now = _mobile_datetime.now().isoformat()
+        old_hash = _mobile_hash_token(old_refresh)
+        row = conn.execute("""
+            SELECT s.id, s.user_id, u.role
+            FROM mobile_sessions s
+            JOIN users u ON u.id=s.user_id
+            WHERE s.refresh_token_hash=?
+              AND s.revoked_at IS NULL
+              AND s.refresh_expires_at > ?
+              AND u.status='Active'
+        """, (old_hash, now)).fetchone()
+        if not row:
+            return jsonify(error="Refresh token expired or invalid. Please sign in again."), 401
+        if row["role"] == "admin" and not _mobile_admin_license_ok(conn):
+            conn.execute(
+                "UPDATE mobile_sessions SET revoked_at=CURRENT_TIMESTAMP WHERE id=?",
+                (row["id"],)
+            )
+            conn.commit()
+            return jsonify(error="Workshop administrator license verification failed."), 403
+        tokens = _mobile_generate_tokens()
+        cursor = conn.execute("""
+            UPDATE mobile_sessions
+            SET access_token_hash=?,
+                refresh_token_hash=?,
+                access_expires_at=?,
+                refresh_expires_at=?,
+                last_used_at=CURRENT_TIMESTAMP
+            WHERE id=? AND refresh_token_hash=? AND revoked_at IS NULL
+        """, (
+            _mobile_hash_token(tokens["access_token"]),
+            _mobile_hash_token(tokens["refresh_token"]),
+            tokens["access_expires_at"],
+            tokens["refresh_expires_at"],
+            row["id"],
+            old_hash
+        ))
+        if cursor.rowcount != 1:
+            conn.rollback()
+            return jsonify(error="Refresh token was already used. Please sign in again."), 401
+        conn.commit()
+        return jsonify(
+            success=True,
+            token_type="Bearer",
+            access_token=tokens["access_token"],
+            refresh_token=tokens["refresh_token"],
+            access_expires_at=tokens["access_expires_at"],
+            refresh_expires_at=tokens["refresh_expires_at"]
+        ), 200
+    finally:
+        conn.close()
+@app.route("/api/mobile/logout", methods=["POST"])
+@mobile_auth_required
+def mobile_logout():
+    conn = db()
+    try:
+        conn.execute(
+            "UPDATE mobile_sessions SET revoked_at=CURRENT_TIMESTAMP WHERE id=?",
+            (g.mobile_session_id,)
+        )
+        conn.commit()
+        return jsonify(success=True, message="Mobile session signed out."), 200
+    finally:
+        conn.close()
+@app.route("/api/mobile/me", methods=["GET"])
+@mobile_auth_required
+def mobile_me():
+    user = g.mobile_user
+    return jsonify(
+        success=True,
+        user={
+            "id": user["user_id"],
+            "name": user["name"],
+            "email": user["email"],
+            "role": user["role"],
+            "phone": user["phone"] or ""
+        }
+    ), 200
+
+@app.route("/api/mobile/stats", methods=["GET"])
+@mobile_auth_required
+def mobile_stats():
+    if g.mobile_user.get("role") != "admin":
+        return jsonify(error="Administrator access required."), 403
+    conn = db()
+    try:
+        data = {
+            "customers": conn.execute(
+                "SELECT COUNT(*) c FROM users WHERE role='customer'"
+            ).fetchone()["c"],
+            "vehicles": conn.execute(
+                "SELECT COUNT(*) c FROM vehicles"
+            ).fetchone()["c"],
+            "appointments": conn.execute(
+                "SELECT COUNT(*) c FROM appointments"
+            ).fetchone()["c"],
+            "mechanics": conn.execute(
+                "SELECT COUNT(*) c FROM mechanics"
+            ).fetchone()["c"],
+            "revenue": conn.execute(
+                "SELECT COALESCE(SUM(total),0) t FROM invoices WHERE payment_status='Paid'"
+            ).fetchone()["t"]
+        }
+        return jsonify(success=True, stats=data), 200
+    finally:
+        conn.close()
+init_mobile_auth_db()
 
 if __name__ == "__main__":
     app.run(host=os.environ.get("VSMS_HOST","127.0.0.1"),port=int(os.environ.get("PORT","5000")),debug=False)
